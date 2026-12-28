@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Mon profil', ~{::main})}">
+<main>
+<div class="titre"><h1>Mon <em>profil</em></h1></div>
+<div class="compte-page colonnes">
+  <aside class="fiche-profil">
+    <span class="avatar" th:text="${moi.initiales()}"></span>
+    <h2 th:text="${moi.complet()}"></h2>
+    <section th:if="${moi.eleve()}" class="progression">
+  <div><small>Profil pédagogique</small>
+    <h2 th:switch="${profil.category}"><span th:case="'new'">Découverte</span><span th:case="'progress'">Progression</span>
+    <span th:case="'support'">Renforcement</span><span th:case="'regular'">Approfondissement</span></h2>
+  </div>
+  <p th:text="|${profil.cours} cours · ${profil.semaines} ${profil.semaines>1?'semaines':'semaine'}|"></p>
+  <b th:if="${profil.moyenne!=null}" th:text="|Moyenne · ${profil.moyenne} / 20|"></b>
+</section>
+    <nav aria-label="Rubriques du profil">
+      <a href="#informations"><svg class="icone" aria-hidden="true"><use href="/icons.svg#userround"/></svg> Informations</a>
+      <a href="#securite"><svg class="icone" aria-hidden="true"><use href="/icons.svg#lockkeyhole"/></svg> Mot de passe</a>
+    </nav>
+  </aside>
+  <div class="pile">
+  <section class="carte pile" th:if="${googleClient != null}">
+    <h2 class="rubrique">Connexion Google</h2>
+    <p th:if="${googleLie}">Ton compte Google est associé à CoursAdis.</p>
+    <th:block th:unless="${googleLie}">
+      <p>Associe le compte Google qui utilise la même adresse e-mail pour te connecter en un clic.</p>
+      <div th:replace="~{google :: bouton('profil')}"></div>
+    </th:block>
+  </section>
+  <p class="notice" th:if="${sansMot}">Tu utilises Google. Crée un mot de passe CoursAdis pour modifier ton profil ou te connecter aussi par e-mail.</p>
+  <form th:unless="${sansMot}" class="carte pile" id="informations" th:action="@{/profil}" method="post">
+    <h2 class="rubrique"><svg class="icone" aria-hidden="true"><use href="/icons.svg#userround"/></svg> Informations du compte</h2>
+    <label>Adresse e-mail<input type="email" name="email" th:value="${moi.email()}" required></label>
+    <label th:if="${moi.eleve()}">Niveau d’études<input name="niveau" th:value="${profil.level}" maxlength="90"></label>
+    <th:block th:if="${moi.prof()}">
+      <label>Présentation<textarea name="bio" th:text="${profil.bio}" maxlength="1200"></textarea></label>
+      <fieldset><legend>Matières enseignées</legend><div class="actions cases">
+        <label th:each="m : ${matieres}"><input type="checkbox" name="matieres" th:value="${m.id}" th:checked="${m.choix!=null}"> <span th:text="${m.name}"></span></label>
+      </div></fieldset>
+    </th:block>
+    <div th:replace="~{champs :: secret('controle-profil', 'actuel', 'Mot de passe actuel', 'controle')}"></div>
+    <button>Enregistrer</button>
+  </form>
+  <form class="carte pile" id="securite" th:action="@{/mot-de-passe}" method="post"
+        data-confirmer="Changer le mot de passe ?" data-precision="Tu devras te reconnecter avec ton nouveau mot de passe.">
+    <h2 class="rubrique"><svg class="icone" aria-hidden="true"><use href="/icons.svg#lockkeyhole"/></svg> Modifier le mot de passe</h2>
+    <th:block th:unless="${sansMot}"><div th:replace="~{champs :: secret('controle-secret', 'actuel', 'Mot de passe actuel', 'controle')}"></div></th:block>
+    <div th:replace="~{champs :: secret('password', 'password', 'Nouveau mot de passe', 'creation')}"></div>
+    <div th:replace="~{champs :: secret('confirmation-secret', 'confirmation', 'Confirmer le mot de passe', 'creation')}"></div>
+    <button class="secondaire" th:text="${sansMot ? 'Créer le mot de passe' : 'Modifier'}"></button>
+  </form>
+</div>
+</div>
+</main>
+</html>

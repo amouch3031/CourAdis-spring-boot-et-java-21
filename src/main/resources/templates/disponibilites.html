@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Disponibilités', ~{::main})}">
+<main>
+<div class="titre">
+  <div><h1>Mes <em>disponibilités</em></h1><p>Les créneaux sont affichés à l’heure de Casablanca.</p></div>
+  <a href="/profil"><svg class="icone" aria-hidden="true"><use href="/icons.svg#pencil"/></svg> Modifier mes matières</a>
+</div>
+<div class="disponibilites pile">
+  <p class="carte" role="status" th:if="${sansMatiere}">
+    <strong>Tes créneaux sont invisibles aux élèves.</strong>
+    <a href="/profil">Choisis au moins une matière active dans ton profil</a> et enregistre tes modifications.
+    Les créneaux libres apparaîtront automatiquement.
+  </p>
+  <form class="carte pile publication" method="post" th:action="@{/disponibilites}">
+    <h2>Publier un créneau</h2>
+    <div class="filtres">
+      <label>Début<input type="datetime-local" name="debut" required></label>
+      <label>Fin<input type="datetime-local" name="fin" required></label>
+      <label>Lien de la salle vidéo<input type="url" name="lien" placeholder="https://…" required></label>
+      <button><svg class="icone" aria-hidden="true"><use href="/icons.svg#plus"/></svg> Publier</button>
+    </div>
+    <small>Le lien de la salle sera partagé avec l’élève après la confirmation du cours.</small>
+  </form>
+  <section class="carte">
+    <div class="ligne"><h2>Créneaux libres</h2><span class="total" th:text="${plages.size()}"></span></div>
+    <div class="vide" th:if="${plages.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendarplus"/></svg> Aucun créneau libre.</div>
+    <div data-liste="6" class="plages">
+      <div class="rang" th:each="p : ${plages}" th:with="date=${@dates.jour(p.start)},debut=${@dates.heure(p.start)},fin=${@dates.heure(p.end)}">
+        <span class="jour"><strong th:text="${@dates.format(p.start,'dd')}"></strong><small th:text="${@dates.format(p.start,'MMM')}"></small></span>
+        <div class="objet"><b class="date" th:text="${date}"></b>
+          <small th:text="|${debut} – ${fin}|"></small></div>
+        <form method="post" th:action="@{/disponibilites/{id}(id=${p.id})}" data-confirmer="Retirer ce créneau ?"
+              th:attr="data-precision=|${date} de ${debut} à ${fin}|" data-validation="Retirer">
+          <button class="secondaire danger">Retirer</button>
+        </form>
+      </div>
+    </div>
+  
+  </section>
+</div>
+</main>
+</html>

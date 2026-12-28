@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Détail du cours', ~{::main})}">
+<main>
+<a class="retour" href="/cours"><svg class="icone" aria-hidden="true"><use href="/icons.svg#chevronleft"/></svg> Tous les cours</a>
+<section class="fiche">
+  <div class="resume-cours">
+    <div class="pile">
+      <div class="ligne">
+        <span class="legende">Séance en ligne</span>
+        <span class="etat" th:classappend="${c.status}" th:text="${c.etat}"></span>
+      </div>
+      <div><h1 th:text="${c.matiere}"></h1>
+        <p class="date" th:text="|${@dates.jour(c.start)} · ${@dates.heure(c.start)} – ${@dates.heure(c.end)} · Casablanca|"></p>
+      </div>
+      <div class="actions">
+      <a th:if="${video!=null}" th:href="${video}" class="bouton" target="_blank" rel="noopener noreferrer"><svg class="icone" aria-hidden="true"><use href="/icons.svg#video"/></svg> Rejoindre le cours <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowupright"/></svg></a>
+      <th:block th:replace="~{decisions :: boutons(${c})}"></th:block>
+    </div>
+    </div>
+    <div class="intervenants">
+      <div class="personne"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#book"/></svg></span><div><small>Professeur</small><b th:text="${c.professeur}"></b></div></div>
+      <div class="personne"><span class="pastille vert"><svg class="icone" aria-hidden="true"><use href="/icons.svg#graduationcap"/></svg></span><div><small>Élève</small><b th:text="${c.eleve}"></b></div></div>
+    </div>
+  </div>
+  <div class="chronologie">
+    <h2>Réservation</h2>
+    <p>Demande envoyée <span th:text="${@dates.format(b.requested_at,'dd/MM/yyyy à HH:mm')}"></span></p>
+    <p th:if="${b.confirmed_at!=null}">Cours confirmé <span th:text="${@dates.format(b.confirmed_at,'dd/MM/yyyy à HH:mm')}"></span></p>
+    <p th:if="${b.cancelled_at!=null}">Annulation <span th:text="${@dates.format(b.cancelled_at,'dd/MM/yyyy à HH:mm')}"></span></p>
+  </div>
+
+</section>
+<div class="atelier" th:if="${documents!=null}" th:attr="data-suivi=${moi.eleve()?moi.id():null}">
+  <section class="carte pile" id="compte-rendu" th:if="${bilan!=null}"><h2 class="rubrique"><svg class="icone" aria-hidden="true"><use href="/icons.svg#notebooktext"/></svg> Compte rendu de séance</h2>
+    <p th:if="${bilan.isEmpty()}">Le compte rendu n’a pas encore été publié.</p>
+    <small th:unless="${bilan.isEmpty()}" th:text="|${@dates.jour(c.start)} · Mis à jour le ${@dates.format(bilan.updated_at,'dd/MM/yyyy à HH:mm')}|"></small>
+    <div th:unless="${bilan.isEmpty()}" class="duo bilan">
+      <div><b>Contenu et exercices</b><p th:text="${bilan.exercises}"></p></div>
+      <div th:unless="${#strings.isEmpty(bilan.progress)}"><b>Progrès</b><p th:text="${bilan.progress}"></p></div>
+      <div th:unless="${#strings.isEmpty(bilan.difficulties)}"><b>Difficultés</b><p th:text="${bilan.difficulties}"></p></div>
+      <div th:unless="${#strings.isEmpty(bilan.comments)}"><b>Conseils et travail à faire</b><p th:text="${bilan.comments}"></p></div>
+    </div>
+    <details th:if="${moi.prof()}"><summary><svg class="icone" aria-hidden="true"><use href="/icons.svg#pencil"/></svg><span th:text="${bilan.isEmpty()?'Rédiger le compte rendu':'Modifier le compte rendu'}"></span></summary>
+      <form method="post" class="pile" data-confirmer="Partager ce compte rendu ?" data-precision="L’élève sera averti de la mise à jour." th:action="@{/suivi/{id}/bilan(id=${c.id})}">
+        <div class="pile"><label>Contenu de la séance et exercices<textarea name="exercices" maxlength="4000" required th:text="${bilan['exercises']}"></textarea></label>
+        <label>Progrès<textarea name="progres" maxlength="4000" th:text="${bilan['progress']}"></textarea></label>
+        <label>Difficultés<textarea name="difficultes" maxlength="4000" th:text="${bilan['difficulties']}"></textarea></label>
+        <label>Conseils et travail à faire<textarea name="commentaire" maxlength="4000" th:text="${bilan['comments']}"></textarea></label>
+        </div>
+        <div class="actions"><label><input type="checkbox" name="avance" th:checked="${bilan['has_progress']==1}"> Progrès constatés</label>
+        <label><input type="checkbox" name="aide" th:checked="${bilan['needs_support']==1}"> Besoin de soutien</label></div>
+        <button th:text="${bilan.isEmpty()?'Publier le compte rendu':'Enregistrer les modifications'}"></button>
+      </form>
+    </details>
+  </section>
+  <section class="carte pile" th:if="${bilan==null}">
+    <h2 class="rubrique">Compte rendu de séance</h2>
+    <p th:text="${moi.prof()?'Tu pourras rédiger le compte rendu à la fin de cette séance.':'Ton professeur pourra publier le compte rendu après cette séance.'}"></p>
+    <small th:text="|Fin prévue le ${@dates.format(c.end,'dd/MM/yyyy à HH:mm')} · Casablanca|"></small>
+  </section>
+  <section class="carte pile" id="supports">
+    <h2 class="rubrique"><svg class="icone" aria-hidden="true"><use href="/icons.svg#folderopen"/></svg> Ressources et évaluations</h2>
+    <details id="cours-pdf" th:if="${moi.prof()}">
+      <summary><svg class="icone" aria-hidden="true"><use href="/icons.svg#plus"/></svg> Publier un cours PDF</summary>
+      <form method="post" class="pile" enctype="multipart/form-data" data-confirmer="Partager ce cours PDF ?" data-validation="Publier"
+            th:attr="data-precision=|Seul ${c.eleve} recevra ce document et une notification.|" th:action="@{/suivi/{id}/depot(id=${c.id})}">
+        <input type="hidden" name="type" value="coursepdf">
+        <label>Titre du cours<input name="titre" required maxlength="140" placeholder="Ex. Les fonctions affines"></label>
+        <label>Consignes (facultatif)<textarea name="description" maxlength="4000"></textarea></label>
+        <label class="depot">Fichier PDF · 3 Mo maximum<input name="fichier" type="file" accept=".pdf,application/pdf" required></label>
+        <button>Publier le PDF</button>
+      </form>
+    </details>
+    <div th:replace="~{documents :: liste}"></div>
+    <details th:if="${moi.prof() and bilan!=null}"><summary><svg class="icone" aria-hidden="true"><use href="/icons.svg#plus"/></svg> Ajouter une ressource ou une évaluation</summary>
+      <form method="post" class="pile" enctype="multipart/form-data" data-confirmer="Publier dans l’espace pédagogique ?" data-validation="Publier" data-precision="L’élève recevra une notification." th:action="@{/suivi/{id}/depot(id=${c.id})}">
+        <label>Type<select name="type" id="type-depot"><option value="evaluation">Évaluation</option><option value="exercise">Exercice</option><option value="practicalsheet">Fiche pratique</option></select></label>
+        <label>Titre<input name="titre" required maxlength="140"></label>
+        <label id="note">Note sur 20<input type="number" min="0" max="20" step="0.01" name="note" aria-describedby="aide-note"><small id="aide-note">Entre 0 et 20, avec deux décimales au maximum.</small></label>
+        <label>Consignes ou appréciation<textarea name="description"></textarea></label>
+        <label class="depot">Document PDF ou TXT, 3 Mo maximum
+          <input name="fichier" type="file" accept=".txt,.pdf" aria-describedby="aide-fichier">
+        </label>
+        <small id="aide-fichier">Le fichier est facultatif pour une évaluation.</small>
+        <button>Publier</button>
+      </form>
+    </details>
+  </section>
+</div>
+</main>
+</html>

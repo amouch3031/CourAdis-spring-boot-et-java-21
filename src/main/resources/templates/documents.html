@@ -1,0 +1,16 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="liste" class="documents" data-liste>
+  <div class="vide" th:if="${documents.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#files"/></svg> Aucune publication pour le moment.</div>
+  <div class="rang" th:each="d : ${documents}">
+    <span class="pastille" th:classappend="${d.score!=null}?'vert'">
+      <svg class="icone" aria-hidden="true"><use th:href="${d.score!=null?'/icons.svg#clipboardlist':'/icons.svg#files'}"/></svg>
+    </span>
+    <div class="objet">
+      <small th:text="|${d.type} · ${@dates.format(d.created_at,'dd/MM/yyyy')}|"></small>
+      <small th:if="${chemin=='/ressources'}" th:text="${moi.prof()? d.matiere+' · '+d.eleve : d.matiere}"></small>
+      <a th:href="@{/cours/{id}(id=${d.course_id})}" th:text="${d.title}"></a>
+      <p th:text="${d.description}"></p>
+    </div>
+    <strong class="note" th:if="${d.score!=null}" th:text="|${d.score} / 20|"></strong>
+    <a class="secondaire" th:if="${d.document_id!=null}" th:href="@{/fichiers/{id}(id=${d.document_id})}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#download"/></svg> Télécharger</a>
+  </div>
+</div>

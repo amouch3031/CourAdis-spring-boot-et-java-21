@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Mes crédits', ~{::main})}">
+<main>
+<div class="titre">
+  <div><h1>Mes <em>crédits</em></h1><p>Un crédit correspond à un cours particulier.</p></div>
+  <a href="#historique"><svg class="icone" aria-hidden="true"><use href="/icons.svg#history"/></svg> Historique des crédits</a>
+</div>
+<div class="achats colonnes">
+  <section class="portefeuille ticket pile">
+    <span class="legende"><svg class="icone" aria-hidden="true"><use href="/icons.svg#wallet"/></svg> Solde disponible</span>
+    <h2 th:text="${disponible + (disponible>1?' crédits':' crédit')}"></h2>
+    <dl>
+      <div><dt>En attente</dt><dd th:text="${solde-disponible}"></dd></div>
+      <div><dt>Solde total</dt><dd th:text="${solde}"></dd></div>
+    </dl>
+    <small>Les achats sont simulés. Aucun paiement bancaire.</small>
+  </section>
+  <section class="packs">
+    <h2>Choisir une offre</h2>
+    <form class="offre" th:each="o : ${offres}" method="post" th:action="@{/credits}" th:classappend="${o.target==categorie}?'conseille'"
+        th:with="montant=${@dates.prix(o.price)}" data-confirmer="Simuler cet achat ?" data-validation="Simuler l’achat"
+        th:attr="data-precision=|${o.name} · ${o.quantity} cours pour ${montant}|">
+    <div><h3 th:text="${o.name}"></h3><small th:text="|${o.quantity} cours|"></small></div>
+    
+    <small th:if="${o.target==categorie}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#check"/></svg> Conseillé pour toi</small>
+    <strong th:text="${montant}"></strong>
+    <input type="hidden" name="jeton" th:value="${jeton}"><input type="hidden" name="offre" th:value="${o.id}">
+    <input type="hidden" name="quantite" th:value="${o.quantity}"><input type="hidden" name="prix" th:value="${o.price}">
+    <button th:classappend="${o.target!=categorie}?'secondaire'">Simuler l’achat</button>
+  </form>
+  <div class="carte vide" th:if="${offres.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#coins"/></svg> Aucune offre pour le moment.</div>
+
+  </section>
+</div>
+<section class="carte" id="historique">
+  <h2>Historique des crédits</h2>
+  <div class="vide" th:if="${journal.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#history"/></svg> Aucun mouvement.</div>
+  <div data-liste>
+    <div class="rang" th:each="j : ${journal}">
+      <span class="pastille" th:classappend="${j.delta>0}?'vert'">
+        <svg class="icone" aria-hidden="true"><use th:href="${j.delta>0?'/icons.svg#receipttext':'/icons.svg#book'}"/></svg>
+      </span>
+      <div class="objet"><b th:text="${j.offre!=null?'Achat · '+j.offre:(j.delta>0?'Remboursement · ':'Cours · ')+j.matiere}"></b>
+        <small th:text="${@dates.format(j.created_at,'dd/MM/yyyy à HH:mm')}"></small>
+      </div>
+      <span th:if="${j.amount!=null}" th:text="${@dates.prix(j.amount)}"></span>
+      <b class="delta" th:classappend="${j.delta>0?'vert':'bleu'}" th:text="${(j.delta>0?'+':'')+j.delta}"></b>
+    </div>
+  </div>
+</section>
+</main>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{acces :: page('Inscription', ~{::main})}">
+<main class="acces creation">
+  <div><h1>Créer un <em>compte</em></h1><p>Comment souhaites-tu utiliser CoursAdis ?</p></div>
+  <form class="pile" th:action="@{/inscription}" method="post">
+    <fieldset class="radios">
+      <legend class="lecteur">Je suis</legend>
+      <label><input type="radio" name="role" value="student" th:checked="${role != 'teacher'}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#graduationcap"/></svg> Élève</label>
+      <label><input type="radio" name="role" value="teacher" th:checked="${role == 'teacher'}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#book"/></svg> Professeur</label>
+    </fieldset>
+    <small>Les autres membres verront ton rôle et ton numéro de compte.</small>
+    <div>
+      <label>Adresse e-mail
+        <input name="email" type="email" autocomplete="email" placeholder="adresse@gmail.com" required
+               th:value="${email}" th:autofocus="${emailDejaUtilise}"
+               th:attr="aria-invalid=${emailDejaUtilise == true ? 'true' : null},aria-describedby=${emailDejaUtilise == true ? 'erreur-email' : null}">
+      </label>
+      <div th:if="${emailDejaUtilise}" class="probleme" id="erreur-email" role="alert">
+        <svg class="icone" aria-hidden="true"><use href="/icons.svg#circlealert"/></svg>
+        <span>Cette adresse e-mail est déjà utilisée. <a href="/connexion">Connecte-toi</a> ou utilise une autre adresse.</span>
+      </div>
+    </div>
+    <small>Choisis un mot de passe pour CoursAdis. Garde celui de ta messagerie privé.</small>
+    <div th:replace="~{champs :: secret('password', 'password', 'Mot de passe', 'creation')}"></div>
+    <div th:replace="~{champs :: secret('confirmation-secret', 'confirmation', 'Confirmer le mot de passe', 'creation')}"></div>
+    <button>Créer mon compte <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg></button>
+  </form>
+  <div th:replace="~{google :: bouton('inscription')}"></div>
+  <p class="alternative">Déjà inscrit ? <a href="/connexion">Se connecter</a></p>
+</main>
+</html>

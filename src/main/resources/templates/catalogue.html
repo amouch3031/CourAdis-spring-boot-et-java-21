@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page(${offre?'Offres de cours':'Matières'}, ~{::main})}">
+<main>
+<div class="titre">
+  <div><h1 th:text="${offre?'Offres de cours':'Matières'}"></h1>
+    <p th:text="${offre?'Définis le nombre de cours, le tarif et le profil conseillé.':'Choisis les matières visibles dans la recherche de cours.'}"></p>
+  </div>
+  <a th:href="${offre?'/admin/matieres':'/admin/offres'}"><span th:text="${offre?'Gérer les matières':'Gérer les offres'}"></span><svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg></a>
+</div>
+<div class="edition-page colonnes">
+  <details class="carte ajout" open>
+  <summary><svg class="icone" aria-hidden="true"><use href="/icons.svg#plus"/></svg> <span th:text="${offre?'Ajouter une offre':'Ajouter une matière'}"></span></summary>
+  <form th:replace="~{formulaire :: edition(null)}"></form>
+</details>
+  <section class="carte catalogue">
+  <div class="ligne"><h2>Catalogue</h2><span class="total" th:text="${items.size()}"></span></div>
+  <div class="vide" th:if="${items.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#library"/></svg> Le catalogue est vide.</div>
+  <div data-liste>
+    <details th:each="item : ${items}">
+      <summary>
+        <span class="pastille"><svg class="icone" aria-hidden="true"><use th:href="${offre?'/icons.svg#coins':'/icons.svg#book'}"/></svg></span>
+        <span class="objet"><b th:text="${item.name}"></b>
+          <small th:if="${offre}" th:text="|${item.quantity} cours · ${@dates.prix(item.price)}|"></small>
+        </span>
+        <span class="etat" th:classappend="${item.active==0?'cancelled':'confirmed'}" th:text="${item.active==1?'Visible':'Masqué'}"></span>
+        <span class="editer"><svg class="icone" aria-hidden="true"><use href="/icons.svg#pencil"/></svg> <span>Modifier</span></span>
+      </summary>
+      <form th:replace="~{formulaire :: edition(${item})}"></form>
+    </details>
+  </div>
+</section>
+
+</div>
+</main>
+</html>

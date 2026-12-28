@@ -1,0 +1,21 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="cours" class="seances" data-liste>
+  <div class="vide" th:if="${cours.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendardays"/></svg> <span>Aucun cours sur cette période.</span>
+    <a th:if="${moi.eleve()}" href="/recherche">Découvrir les professeurs <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg></a>
+  </div>
+  <div class="ligne-cours" th:each="c : ${cours}">
+  <a class="seance" th:href="@{/cours/{id}(id=${c.id})}">
+    <span class="jour"><strong th:text="${@dates.format(c.start,'dd')}"></strong><small th:text="${@dates.format(c.start,'MMM')}"></small></span>
+    <span class="objet">
+      <b th:text="${c.matiere}"></b>
+      <small th:text="${moi.eleve()?c.professeur:(moi.prof()?c.eleve:c.eleve+' · '+c.professeur)}"></small>
+    </span>
+    <span class="heure" th:text="|${@dates.heure(c.start)} – ${@dates.heure(c.end)}|"></span>
+    <span class="etat" th:classappend="${c.status}" th:text="${c.etat}"></span>
+    <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowupright"/></svg>
+  </a>
+  <div class="actions" th:if="${moi.prof() and (c.status=='pending' or c.status=='confirmed')}">
+    <a class="secondaire" th:if="${c.status=='confirmed'}" th:href="@{/cours/{id}(id=${c.id})}+'#cours-pdf'">Publier un cours PDF</a>
+    <th:block th:replace="~{decisions :: boutons(${c})}"></th:block>
+  </div>
+  </div>
+</div>

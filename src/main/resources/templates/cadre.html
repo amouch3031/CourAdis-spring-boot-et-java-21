@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(titre,contenu)">
+<head th:fragment="entete(titre)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="/logo.svg">
+  <title th:text="|${titre} · CoursAdis|"></title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <aside class="barre" id="menu" aria-label="Navigation mobile">
+    <div class="ligne">
+      <a th:replace="~{cadre :: marque}"></a>
+      <button type="button" class="discret" data-fermer aria-label="Fermer le menu"><svg class="icone" aria-hidden="true"><use href="/icons.svg#x"/></svg></button>
+    </div>
+    <small th:text="${moi.libelle()}"></small>
+    <nav th:replace="~{cadre :: navigation}"></nav>
+    <a href="/notifications"><svg class="icone" aria-hidden="true"><use href="/icons.svg#bell"/></svg> Notifications</a>
+    <a href="/profil"><svg class="icone" aria-hidden="true"><use href="/icons.svg#userround"/></svg> Mon profil</a>
+    <form method="post" th:action="@{/deconnexion}" th:fragment="sortie"><button class="sortie"><svg class="icone" aria-hidden="true"><use href="/icons.svg#logout"/></svg> Déconnexion</button></form>
+  </aside>
+  <div class="voile" data-fermer></div>
+  <div class="espace">
+    <header class="haut">
+      <div class="entete">
+        <button class="discret" type="button" data-menu aria-controls="menu" aria-label="Menu" aria-expanded="false"><svg class="icone" aria-hidden="true"><use href="/icons.svg#menu"/></svg></button>
+        <a class="marque" th:fragment="marque" href="/"><img src="/logo.svg" alt="" width="40" height="40">CoursAdis</a>
+        <nav class="navigation" th:fragment="navigation" aria-label="Menu principal">
+      <a href="/" th:classappend="${chemin=='/'} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#layoutdashboard"/></svg> <span>Accueil</span></a>
+      <a href="/recherche" th:if="${moi.eleve()}" th:classappend="${chemin=='/recherche' or chemin.startsWith('/professeurs/')} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#search"/></svg> <span data-court="Explorer">Professeurs</span></a>
+      <a href="/cours" th:classappend="${chemin=='/cours' or chemin.startsWith('/cours/')} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendardays"/></svg> <span data-court="Cours" th:text="${moi.admin()?'Réservations':'Mes cours'}">Mes cours</span></a>
+      <a href="/disponibilites" th:if="${moi.prof()}" th:classappend="${chemin=='/disponibilites'} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendarplus"/></svg> <span data-court="Créneaux">Disponibilités</span></a>
+      <a href="/eleves" th:if="${moi.prof()}" th:classappend="${chemin=='/eleves'} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg> <span>Élèves</span></a>
+      <a href="/ressources" th:if="${!moi.admin()}" th:classappend="${chemin=='/ressources'} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#folderopen"/></svg> <span data-court="Suivi">Ressources</span></a>
+      <a href="/credits" th:if="${moi.eleve()}" th:classappend="${chemin=='/credits'} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#wallet"/></svg> <span>Crédits</span></a>
+      <a href="/admin/utilisateurs" th:if="${moi.admin()}" th:classappend="${chemin=='/admin/utilisateurs'} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg> <span data-court="Comptes">Utilisateurs</span></a>
+      <a href="/admin/matieres" th:if="${moi.admin()}" th:classappend="${chemin=='/admin/matieres'} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#library"/></svg> <span>Matières</span></a>
+      <a href="/admin/offres" th:if="${moi.admin()}" th:classappend="${chemin=='/admin/offres'} ? 'choisi'"><svg class="icone" aria-hidden="true"><use href="/icons.svg#coins"/></svg> <span>Offres</span></a>
+        </nav>
+        <div class="personnel">
+          <form th:if="${!#strings.isEmpty(@environment.getProperty('coursadis.invite'))}" th:action="@{/deconnexion}" method="post" class="changer-role">
+            <button class="secondaire" aria-label="Changer de rôle" title="Changer de rôle">
+              <svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg><span>Changer de rôle</span>
+            </button>
+          </form>
+          <a href="/notifications" class="cloche" th:classappend="${chemin=='/notifications'}?'choisi'" th:aria-label="|Notifications (${alertes} non lues)|"><svg class="icone" aria-hidden="true"><use href="/icons.svg#bell"/></svg><i th:if="${alertes>0}" th:text="${alertes}"></i></a>
+          <details class="compte">
+            <summary aria-label="Menu du compte"><span class="avatar" th:text="${moi.initiales()}"></span><svg class="icone" aria-hidden="true"><use href="/icons.svg#chevrondown"/></svg></summary>
+            <div>
+              <div class="nom"><b th:text="${moi.complet()}"></b></div>
+              <a href="/profil"><svg class="icone" aria-hidden="true"><use href="/icons.svg#userround"/></svg> Mon profil</a>
+              <a href="/notifications"><svg class="icone" aria-hidden="true"><use href="/icons.svg#bell"/></svg> Notifications</a>
+              <form th:replace="~{cadre :: sortie}"></form>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+    <div class="page" id="contenu" tabindex="-1">
+      <div class="notice" role="status" th:if="${succes}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#circlecheck"/></svg> <span th:text="${succes}"></span>
+        <button class="discret" aria-label="Fermer le message" data-effacer><svg class="icone" aria-hidden="true"><use href="/icons.svg#x"/></svg></button>
+      </div>
+      <main th:replace="${contenu}"></main>
+      <footer class="copyright" th:fragment="copyright">© 2026 Anas_Mouch</footer>
+    </div>
+  </div>
+  <dialog id="confirmation" aria-labelledby="question" aria-describedby="precision">
+    <div class="pastille ambre"><svg class="icone" aria-hidden="true"><use href="/icons.svg#circlealert"/></svg></div>
+    <h2 id="question"></h2>
+    <p id="precision"></p>
+    <form method="dialog" class="actions">
+      <button value="non" class="secondaire" autofocus>Revenir</button>
+      <button value="oui">Confirmer</button>
+    </form>
+  </dialog>
+</body>
+</html>

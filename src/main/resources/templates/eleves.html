@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Mes élèves', ~{::main})}">
+<main>
+<div class="titre">
+  <div><h1>Mes <em>élèves</em></h1><p>Choisis un élève pour consulter son suivi pédagogique.</p></div>
+</div>
+<section class="carte registre">
+  <div class="ligne"><h2>Suivi individuel</h2><span class="total" th:text="${eleves.size()}"></span></div>
+  <div class="vide" th:if="${eleves.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg> Aucun élève pour le moment.</div>
+  <table th:unless="${eleves.isEmpty()}" aria-label="Mes élèves">
+    <thead><tr><th>Élève</th><th>Matières</th><th>Cours</th><th>Suivi</th></tr></thead>
+    <tbody data-liste>
+      <tr th:each="e : ${eleves}">
+        <td><a class="personne" th:href="@{/ressources(eleve=${e.student_id})}">
+          <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(e.eleve,0,1))}"></span>
+          <span><b th:text="${e.eleve}"></b><small th:text="${e.level}"></small></span>
+        </a></td>
+        <td data-label="Matières" th:text="${#strings.replace(e.matieres,',',', ')}"></td>
+        <td data-label="Cours" th:text="${e.cours}"></td>
+        <td><a class="secondaire" th:href="@{/ressources(eleve=${e.student_id})}">Voir le suivi <svg class="icone" aria-hidden="true"><use href="/icons.svg#chevronright"/></svg></a></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+</main>
+</html>

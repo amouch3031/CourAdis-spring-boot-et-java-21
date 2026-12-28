@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Espace pédagogique', ~{::main})}">
+<main th:attr="data-suivi=${moi.eleve()?moi.id():null}">
+<div class="titre">
+  <div><h1>Carnet <em>pédagogique</em></h1>
+    <p th:text="${moi.prof()?'Réponds aux demandes et retrouve les bilans et les documents de tes cours.':'Retrouve tes bilans, tes exercices et tes évaluations.'}"></p>
+  </div>
+  <a href="/ressources" th:if="${moi.prof() and eleve!=0}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg> Tous mes élèves</a>
+</div>
+<section class="carte" th:if="${moi.prof() and !seancesAVenir.isEmpty()}" th:with="cours=${seancesAVenir}">
+  <div class="ligne"><h2>Demandes et séances prévues</h2><span class="total" th:text="${cours.size()}"></span></div>
+  <div th:replace="~{lignes :: cours}"></div>
+</section>
+<section class="dossiers">
+  <div class="ligne"><h2>Comptes rendus des séances</h2><a href="/cours?filtre=completed">Historique <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg></a></div>
+  <div class="vide" th:if="${cours.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#notebooktext"/></svg> Les cours terminés apparaîtront ici.</div>
+  <div class="cahiers" data-liste="3">
+    <a th:each="c : ${cours}" th:href="@{/cours/{id}(id=${c.id})}">
+      <span class="legende" th:text="${@dates.format(c.start,'d MMMM yyyy')}"></span>
+      <strong th:text="${c.matiere}"></strong>
+      <span th:text="${moi.prof()?c.eleve:c.professeur}"></span>
+      <small th:text="${c.publication!=null?(moi.prof()?'Voir ou modifier':'Lire le compte rendu'):(moi.prof()?'Rédiger le compte rendu':'En attente de publication')}"></small>
+      <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowupright"/></svg>
+    </a>
+  </div>
+</section>
+<section class="carte bibliotheque">
+  <div class="ligne">
+    <h2>Publications</h2>
+    <nav class="onglets" aria-label="Type de publication">
+      <a th:classappend="${type==''}?'actif'" th:href="@{/ressources(type='',eleve=${eleve})}">Tout</a>
+      <a th:classappend="${type=='coursepdf'}?'actif'" th:href="@{/ressources(type='coursepdf',eleve=${eleve})}">Cours PDF</a>
+      <a th:classappend="${type=='exercise'}?'actif'" th:href="@{/ressources(type='exercise',eleve=${eleve})}">Exercices</a>
+      <a th:classappend="${type=='practicalsheet'}?'actif'" th:href="@{/ressources(type='practicalsheet',eleve=${eleve})}">Fiches pratiques</a>
+      <a th:classappend="${type=='evaluation'}?'actif'" th:href="@{/ressources(type='evaluation',eleve=${eleve})}">Évaluations</a>
+    </nav>
+  </div>
+  <div th:replace="~{documents :: liste}"></div>
+</section>
+</main>
+</html>

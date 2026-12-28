@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Professeurs', ~{::main})}">
+<main>
+<div class="titre">
+  <div><h1>Trouver un <em>professeur</em></h1><p>Les premiers créneaux disponibles apparaissent en tête de liste.</p></div>
+</div>
+<div class="annuaire colonnes">
+  <form class="filtres carte pile" action="/recherche">
+    <div class="ligne"><h2><svg class="icone" aria-hidden="true"><use href="/icons.svg#slidershorizontal"/></svg> Filtres</h2>
+      <a th:if="${choix!=0 or jour!=null or !nom.isEmpty()}" href="/recherche">Réinitialiser</a>
+    </div>
+    <label>Professeur<span class="saisie"><svg class="icone" aria-hidden="true"><use href="/icons.svg#search"/></svg> <input name="nom" th:value="${nom}" placeholder="Ex. Professeur 1"></span></label>
+    <label>Matière<select name="matiere"><option value="0">Toutes les matières</option>
+      <option th:each="m : ${matieres}" th:value="${m.id}" th:selected="${m.id==choix}" th:text="${m.name}"></option>
+    </select></label>
+    <label>Date souhaitée<input type="date" name="jour" th:value="${jour}"></label>
+    <button>Rechercher <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg></button>
+  </form>
+  <section class="resultats">
+    <div class="ligne">
+      <h2 th:text="${profs.size() + (profs.size()>1?' professeurs disponibles':' professeur disponible')}"></h2>
+      <small>Heure de Casablanca</small>
+    </div>
+    <div class="professeurs" data-liste="6" th:unless="${profs.isEmpty()}">
+      <article th:each="p : ${profs}">
+        <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(p.nom,0,1))}"></span>
+        <div class="presentation">
+          <h3 th:text="${p.nom}"></h3>
+          <strong th:text="${p.matieres}"></strong><p th:text="${p.bio}"></p>
+        </div>
+        <div class="prochaine">
+          <small>Prochain créneau</small>
+          <b class="date" th:text="${@dates.format(p.prochain,'EEE d MMM à HH:mm')}"></b>
+          <a class="secondaire" th:href="@{/professeurs/{id}(id=${p.id},matiere=${choix},jour=${jour})}">Voir les créneaux <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowupright"/></svg></a>
+        </div>
+      </article>
+    </div>
+    <div class="vide" th:if="${profs.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#search"/></svg> <h2>Aucun créneau disponible</h2>
+      <p>Essaie une autre date ou une autre matière.</p><a href="/recherche">Effacer les filtres</a>
+    </div>
+  </section>
+</div>
+</main>
+</html>

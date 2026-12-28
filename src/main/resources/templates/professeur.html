@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Réserver un cours', ~{::main})}">
+<main>
+<a class="retour" href="/recherche"><svg class="icone" aria-hidden="true"><use href="/icons.svg#chevronleft"/></svg> Retour aux professeurs</a>
+<div class="titre"><h1>Réserver un <em>cours</em></h1></div>
+<form class="reservation colonnes" th:action="@{/reservation}" method="post"
+      data-confirmer="Envoyer cette demande de réservation ?" data-precision="Un crédit sera réservé jusqu’à la réponse du professeur." data-validation="Envoyer">
+  <section class="carte pile">
+    <div class="personne">
+      <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(prof.nom,0,1))}"></span>
+      <div><h2 th:text="${prof.nom}"></h2><p th:text="${prof.bio}"></p></div>
+    </div>
+    <label>Matière<select name="matiere" required>
+      <option th:each="m : ${matieres}" th:value="${m.id}" th:selected="${m.id==choix}" th:text="${m.name}"></option>
+    </select></label>
+    <div class="ligne"><h2>Choisir un créneau</h2><small>Heure de Casablanca</small></div>
+    <fieldset class="choix" th:unless="${plages.isEmpty()}">
+      <legend class="lecteur">Choisis un créneau</legend>
+      <label class="option" th:each="p : ${plages}">
+        <input type="radio" name="plage" required th:value="${p.id}">
+        <span><b class="date" th:text="${@dates.jour(p.start)}"></b><small th:text="|${@dates.heure(p.start)} – ${@dates.heure(p.end)}|"></small></span>
+      </label>
+    </fieldset>
+    <div class="vide" th:if="${plages.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendardays"/></svg> Aucune disponibilité.</div>
+  </section>
+  <aside class="ticket pile">
+    <span class="legende"><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendarplus"/></svg> Ma réservation</span>
+    <h2 data-matiere>Récapitulatif</h2>
+    <dl>
+      <div><dt>Professeur</dt><dd th:text="${prof.nom}"></dd></div>
+      <div><dt>Date</dt><dd class="date" data-date>À choisir</dd></div>
+      <div><dt>Horaire</dt><dd data-heure>—</dd></div>
+    </dl>
+    <div class="ligne"><span>Coût de la séance</span><b>1 crédit</b></div>
+    <small>Le crédit est réservé à l’envoi et débité quand le professeur confirme le cours.</small>
+    <button th:unless="${plages.isEmpty()}">Envoyer ma demande <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg></button>
+  </aside>
+</form>
+</main>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Accueil', ~{::main})}">
+<main class="accueil">
+<div class="titre salutation">
+  <div>
+    <h1 th:unless="${moi.admin()}">Espace <em th:text="${moi.eleve() ? 'élève' : 'professeur'}"></em></h1>
+    <h1 th:if="${moi.admin()}">Vue <em>d’ensemble</em></h1>
+    <p class="date" th:text="${@dates.format(maintenant, 'EEEE d MMMM yyyy')}"></p>
+  </div>
+  <a class="bouton accent" th:if="${moi.eleve()}" href="/recherche"><svg class="icone" aria-hidden="true"><use href="/icons.svg#plus"/></svg> Réserver un cours</a>
+  <a class="bouton accent" th:if="${moi.prof()}" href="/disponibilites"><svg class="icone" aria-hidden="true"><use href="/icons.svg#plus"/></svg> Publier un créneau</a>
+  <a class="bouton accent" th:if="${moi.admin()}" href="/admin/utilisateurs"><svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg> Gérer les comptes</a>
+</div>
+<section class="chiffres admin" th:if="${moi.admin()}" aria-label="Statistiques">
+    <a href="/admin/utilisateurs?role=student"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#graduationcap"/></svg></span><span><b th:text="${stats.eleves}"></b><small>Élèves</small></span></a>
+    <a href="/admin/utilisateurs?role=teacher"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg></span><span><b th:text="${stats.profs}"></b><small>Professeurs</small></span></a>
+    <a href="/cours?filtre=completed"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#circlecheck"/></svg></span><span><b th:text="${termines}"></b><small>Cours terminés</small></span></a>
+    <a href="/admin/offres"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#receipttext"/></svg></span><span><b th:text="${@dates.prix(stats.ventes)}"></b><small>Achats simulés</small></span></a>
+</section>
+<section class="chiffres enseignant" th:if="${moi.prof()}" aria-label="Suivi de l’enseignement">
+    <a href="/cours?filtre=pending"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#clock"/></svg></span><span><b th:text="${attente}"></b><small>Demandes en attente</small></span></a>
+    <a href="/disponibilites"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendarplus"/></svg></span><span><b th:text="${libres}"></b><small>Créneaux libres</small></span></a>
+    <a href="/eleves"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg></span><span><b th:text="${eleves}"></b><small>Élèves</small></span></a>
+    <a href="/ressources"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#clipboardlist"/></svg></span><span><b th:text="${bilans}"></b><small>Bilans à rédiger</small></span></a>
+</section>
+<section class="agenda" id="agenda" tabindex="-1" aria-label="Calendrier">
+  <div class="ligne">
+    <h2 class="date" th:text="${mois}"></h2>
+    <a href="/#agenda" class="aujourdhui">Aujourd’hui</a>
+    <div class="actions">
+      <button class="secondaire" type="button" data-mois aria-controls="jours" aria-expanded="true" hidden><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendardays"/></svg> <span>Mois entier</span><svg class="icone" aria-hidden="true"><use href="/icons.svg#chevrondown"/></svg></button>
+      <a aria-label="Mois précédent" th:href="@{/#agenda(mois=${avant})}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#chevronleft"/></svg></a>
+      <a aria-label="Mois suivant" th:href="@{/#agenda(mois=${apres})}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#chevronright"/></svg></a>
+    </div>
+  </div>
+  <div class="calendrier" id="jours" role="group" aria-label="Dates des cours" aria-describedby="aide-agenda">
+    <span id="aide-agenda" class="lecteur">Utilise les flèches pour changer de jour ou de semaine, puis Entrée pour voir les cours.</span>
+    <a th:each="j : ${jours}" th:href="@{/cours(jour=${j.date})}"
+       th:aria-label="${#temporals.format(j.date,'EEEE d MMMM yyyy') + (j.cours?' · Cours':'')}"
+       th:attr="aria-current=${j.aujourdHui?'date':null}"
+       th:class="|${j.actif?'':'inactif'} ${j.cours?'prevu':''} ${j.aujourdHui?'actuel':''}|">
+      <span th:text="${#temporals.format(j.date,'EEE')}"></span>
+      <b th:text="${j.date.dayOfMonth}"></b>
+    </a>
+  </div>
+</section>
+<div class="tableau" th:classappend="${moi.admin()?'gestion':moi.prof()?'enseignement':'etudes'}">
+  <section class="vedette" th:unless="${moi.admin()}">
+  <div th:if="${prochain!=null}">
+    <span class="legende"><i></i><span th:text="${prochain.start<=maintenant?'En cours':'Prochaine séance'}"></span></span>
+    <h2 th:text="${prochain.matiere}"></h2>
+    <p th:text="|avec ${moi.eleve()?prochain.professeur:prochain.eleve}|"></p>
+    <div class="horaire">
+      <span><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendardays"/></svg> <span class="date" th:text="${@dates.format(prochain.start,'EEE d MMM')}"></span></span>
+      <span><svg class="icone" aria-hidden="true"><use href="/icons.svg#clock"/></svg> <span th:text="|${@dates.heure(prochain.start)} – ${@dates.heure(prochain.end)}|"></span></span>
+    </div>
+    <a class="bouton" th:href="@{/cours/{id}(id=${prochain.id})}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#video"/></svg> Accéder au cours <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowupright"/></svg></a>
+  </div>
+  <div th:if="${prochain==null}">
+    <span class="legende">Prochaine séance</span>
+    <h2>Aucun cours confirmé</h2>
+    <p th:text="${attente>0?'Des demandes attendent une réponse.':'Ta prochaine séance apparaîtra ici.'}"></p>
+    <a class="bouton" th:if="${attente>0}" href="/cours?filtre=pending">Voir les demandes <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg></a>
+    <a class="bouton" th:unless="${attente>0}" th:href="${moi.eleve()?'/recherche':'/disponibilites'}">
+      <span th:text="${moi.eleve()?'Explorer les matières':'Mes disponibilités'}"></span> <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg>
+    </a>
+  </div>
+  <img th:src="${moi.prof()?'/geometrie.svg':'/manuels.svg'}" alt="">
+</section>
+  <section class="planning">
+    <div class="ligne">
+      <h2 th:text="${moi.admin()?'Réservations à venir':'Cours à venir'}"></h2>
+      <a href="/cours">Tout voir <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg></a>
+    </div>
+    <div th:replace="~{lignes :: cours}"></div>
+  </section>
+  <section class="chiffres suivi" th:if="${moi.eleve()}" aria-label="Mon suivi">
+    <a href="/credits" title="Acheter des crédits"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#wallet"/></svg></span><span><b th:text="${disponible}"></b><small>Crédits disponibles</small><span class="lecteur">Acheter des crédits</span></span><svg class="icone" aria-hidden="true"><use href="/icons.svg#plus"/></svg></a>
+    <a href="/cours?filtre=completed"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#circlecheck"/></svg></span><span><b th:text="${termines}"></b><small>Cours terminés</small></span></a>
+    <a href="/cours?filtre=pending"><span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#clock"/></svg></span><span><b th:text="${attente}"></b><small>En attente</small></span></a>
+  </section>
+  <section class="raccourcis" th:if="${moi.admin()}">
+    <h2>À surveiller</h2>
+    <a href="/cours?filtre=pending"><svg class="icone" aria-hidden="true"><use href="/icons.svg#clock"/></svg> Demandes en attente <b th:text="${attente}"></b><svg class="icone" aria-hidden="true"><use href="/icons.svg#chevronright"/></svg></a>
+    <a href="/admin/utilisateurs"><svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg> Comptes suspendus <b th:text="${stats.suspendus}"></b><svg class="icone" aria-hidden="true"><use href="/icons.svg#chevronright"/></svg></a>
+    <a href="/admin/matieres"><svg class="icone" aria-hidden="true"><use href="/icons.svg#library"/></svg> Catalogue des matières <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowupright"/></svg></a>
+    <a href="/admin/offres"><svg class="icone" aria-hidden="true"><use href="/icons.svg#coins"/></svg> Offres de cours <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowupright"/></svg></a>
+  </section>
+</div>
+</main>
+</html>

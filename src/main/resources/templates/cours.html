@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page(${moi.admin()?'Réservations':'Mes cours'}, ~{::main})}">
+<main>
+<div class="titre">
+  <div>
+    <h1 th:text="${moi.admin()?'Réservations':'Mes cours'}"></h1>
+    <p class="date" th:text="${jour==null?'Horaires de Casablanca':#temporals.format(jour,'EEEE d MMMM yyyy')}"></p>
+  </div>
+  <a class="bouton accent" th:if="${moi.eleve()}" href="/recherche"><svg class="icone" aria-hidden="true"><use href="/icons.svg#plus"/></svg> Réserver un cours</a>
+  <a class="bouton accent" th:if="${moi.prof()}" href="/disponibilites"><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendarplus"/></svg> Disponibilités</a>
+</div>
+<section class="registre-cours pile">
+  <nav class="onglets" aria-label="Filtrer les cours">
+    <a th:if="${jour!=null}" class="actif" href="/#agenda"><svg class="icone" aria-hidden="true"><use href="/icons.svg#calendardays"/></svg> Calendrier</a>
+    <a th:classappend="${filtre=='next'}?'actif'" href="/cours?filtre=next">À venir</a>
+    <a th:classappend="${filtre=='pending'}?'actif'" href="/cours?filtre=pending">En attente</a>
+    <a th:classappend="${filtre=='completed'}?'actif'" href="/cours?filtre=completed">Historique</a>
+    <a th:classappend="${filtre=='cancelled'}?'actif'" href="/cours?filtre=cancelled">Annulés</a>
+  </nav>
+  <div class="carte">
+    <div class="ligne"><h2 th:text="${jour!=null?'Programme du jour':filtre=='pending'?'Demandes en attente':filtre=='completed'?'Cours terminés':filtre=='cancelled'?'Cours annulés':'Prochaines séances'}"></h2>
+      <span class="total" th:text="${cours.size()}"></span>
+    </div>
+    <div th:replace="~{lignes :: cours}"></div>
+  </div>
+</section>
+</main>
+</html>

@@ -1,0 +1,13 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="boutons(c)">
+      <form th:if="${moi.prof() and c.status=='pending'}" th:action="@{/cours/{id}(id=${c.id})}" method="post"
+            data-confirmer="Confirmer cette réservation ?" data-precision="Un crédit sera débité du solde de l’élève.">
+        <input type="hidden" name="action" value="confirmer">
+        <button type="submit" value="confirmer"><svg class="icone" aria-hidden="true"><use href="/icons.svg#check"/></svg> Confirmer</button>
+      </form>
+      <form th:if="${(c.status=='pending' or c.status=='confirmed') and c.start>maintenant}" method="post"
+            th:action="@{/cours/{id}(id=${c.id})}" th:attr="data-confirmer=${moi.prof() and c.status=='pending'?'Refuser cette demande ?':'Annuler cette réservation ?'},
+                     data-precision=${c.status=='pending'?'Aucun crédit ne sera débité.':'Le crédit du cours sera remboursé à l’élève.'}">
+        <input type="hidden" name="action" value="annuler">
+        <button type="submit" value="annuler" class="secondaire danger" th:text="${moi.prof() and c.status=='pending'?'Refuser':'Annuler le cours'}"></button>
+      </form>
+</th:block>

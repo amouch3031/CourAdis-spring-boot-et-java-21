@@ -1,0 +1,26 @@
+<svg viewBox="0 0 400 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="papier" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M0 21V0h21" stroke="#659b98" stroke-width="1.1"/></pattern>
+  <pattern id="traits" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(33)"><path d="M1 0v5" stroke="#33291d" stroke-width="1.3"/></pattern>
+ </defs>
+ <g stroke="#29251d" stroke-width="2.5" stroke-linejoin="round">
+  <g transform="rotate(-12 200 210)">
+   <rect x="56" y="74" width="262" height="290" fill="url(#traits)" stroke="none"/>
+   <rect x="43" y="63" width="262" height="290" rx="3" fill="#fffef6"/>
+   <rect x="43" y="63" width="262" height="290" fill="url(#papier)" stroke="none"/>
+   <path d="M74 63v290" stroke="#df7759" stroke-width="1.5"/>
+   <g fill="#fcf8ec"><circle cx="58" cy="84" r="4"/><circle cx="58" cy="108" r="4"/><circle cx="58" cy="132" r="4"/><circle cx="58" cy="156" r="4"/><circle cx="58" cy="180" r="4"/><circle cx="58" cy="204" r="4"/><circle cx="58" cy="228" r="4"/><circle cx="58" cy="252" r="4"/><circle cx="58" cy="276" r="4"/><circle cx="58" cy="300" r="4"/><circle cx="58" cy="324" r="4"/></g>
+   <path d="M171 112v173m-75-49h179" stroke-width="1.6"/>
+   <path d="m164 122 7-12 7 12m88 108 10 6-10 6" stroke-width="2"/>
+   <path d="M98 135q64 272 168 9" stroke="#c64426" stroke-width="4"/>
+   <path d="M158 84 181 37h107l-20 47Z" fill="#f2c459" stroke="none" opacity=".92"/>
+  </g>
+  <g transform="translate(104 141) rotate(11 112 100)">
+   <path d="M0 0v213h286Zm40 78v92h125Z" fill="#fd9b6b" fill-rule="evenodd"/>
+   <path d="M0 213v7h288l-2-7ZM40 78l125 92h-12L40 88Z" fill="#242621"/>
+   <path d="M0 28 223 193H20V14" stroke-width="1.5"/>
+   <path d="M7 213v-16M15 213v-9M23 213v-9M31 213v-9M39 213v-9M47 213v-16M55 213v-9M63 213v-9M71 213v-9M79 213v-9M87 213v-16M95 213v-9M103 213v-9M111 213v-9M119 213v-9M127 213v-16M135 213v-9M143 213v-9M151 213v-9M159 213v-9M167 213v-16M175 213v-9M183 213v-9M191 213v-9M199 213v-9M207 213v-16M215 213v-9M223 213v-9M231 213v-9M239 213v-9M247 213v-16" stroke-width="1.4"/>
+   <path d="M0 204h15M0 196h7M0 188h7M0 180h7M0 172h7M0 164h15M0 156h7M0 148h7M0 140h7M0 132h7M0 124h15M0 116h7M0 108h7M0 100h7M0 92h7M0 84h15M0 76h7M0 68h7M0 60h7M0 52h7M0 44h15M0 36h7" stroke-width="1.4"/>
+  </g>
+ </g>
+</svg>

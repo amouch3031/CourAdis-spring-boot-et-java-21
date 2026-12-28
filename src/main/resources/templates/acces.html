@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(titre,contenu)">
+<head th:replace="~{cadre :: entete(${titre})}"></head>
+<body class="auth">
+  <header>
+    <a th:replace="~{cadre :: marque}"></a>
+    <span>Cours particuliers à distance</span>
+  </header>
+  <div class="couverture">
+    <main th:replace="${contenu}"></main>
+  </div>
+  <footer th:replace="~{cadre :: copyright}"></footer>
+</body>
+</html>

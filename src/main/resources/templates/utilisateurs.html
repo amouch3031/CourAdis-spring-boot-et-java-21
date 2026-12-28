@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Utilisateurs', ~{::main})}">
+<main>
+<div class="titre">
+  <div><h1>Gestion des <em>comptes</em></h1><p th:text="${@environment.matchesProfiles('demo') ? 'Démonstration · Les comptes sont indépendants du site principal.' : 'Site principal · Gère l’accès des utilisateurs de CoursAdis.'}"></p></div>
+  <a th:if="${!role.isEmpty() or !q.isEmpty() or !statut.isEmpty()}" href="/admin/utilisateurs"><svg class="icone" aria-hidden="true"><use href="/icons.svg#x"/></svg> Effacer les filtres</a>
+</div>
+<section class="carte registre">
+<div class="ligne annuaire-titre"><h2>Utilisateurs</h2><span class="total" th:text="${comptes.size()}"></span></div>
+<form class="filtres utilisateurs">
+  <label>Compte ou adresse e-mail<span class="saisie"><svg class="icone" aria-hidden="true"><use href="/icons.svg#search"/></svg><input name="q" th:value="${q}" placeholder="Rechercher un compte"></span></label>
+  <label>Rôle<select name="role">
+    <option value="">Tous les rôles</option>
+    <option value="student" th:selected="${role=='student'}">Élève</option>
+    <option value="teacher" th:selected="${role=='teacher'}">Professeur</option>
+    <option value="admin" th:selected="${role=='admin'}">Administrateur</option>
+  </select></label>
+  <label>Statut<select name="statut">
+    <option value="">Tous les statuts</option>
+    <option value="actif" th:selected="${statut=='actif'}">Actif</option>
+    <option value="suspendu" th:selected="${statut=='suspendu'}">Suspendu</option>
+  </select></label>
+  <button><svg class="icone" aria-hidden="true"><use href="/icons.svg#listfilter"/></svg> Filtrer</button>
+</form>
+  <div class="vide" th:if="${comptes.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#users"/></svg> Aucun résultat.<a href="/admin/utilisateurs">Voir tous les comptes</a></div>
+  <table th:unless="${comptes.isEmpty()}" aria-label="Comptes">
+    <thead><tr><th>Compte</th><th>Rôle</th><th>Statut</th><th>Action</th></tr></thead>
+    <tbody data-liste>
+      <tr th:each="u : ${comptes}" th:attr="data-modifie=${compteModifie == u.id ? 1 : null}">
+        <td>
+          <div class="personne">
+            <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(u.first_name,0,1))}"></span>
+            <span><b th:text="|${u.first_name} ${u.last_name}|"></b><small th:text="${u.email}"></small></span>
+          </div>
+        </td>
+        <td data-label="Rôle" th:text="${u.role=='student'?'Élève':(u.role=='teacher'?'Professeur':'Administrateur')}"></td>
+        <td data-label="Statut"><span class="etat" th:classappend="${u.is_active==0?'cancelled':'confirmed'}" th:text="${u.is_active==1?'Actif':'Suspendu'}"></span></td>
+        <td>
+          <small th:if="${moi.id() == u.id}">Votre compte</small>
+          <form th:unless="${moi.id() == u.id}" th:action="@{/admin/utilisateurs/{id}(id=${u.id})}" method="post"
+                th:attr="data-confirmer=${u.is_active==1?'Suspendre ce compte ?':'Réactiver ce compte ?'},data-precision=|${u.first_name} ${u.last_name}|">
+            <input type="hidden" name="actif" th:value="${u.is_active == 0}">
+            <input type="hidden" name="q" th:value="${q}">
+            <input type="hidden" name="role" th:value="${role}">
+            <input type="hidden" name="statut" th:value="${statut}">
+            <button class="secondaire" th:classappend="${u.is_active==1}?'danger'" th:text="${u.is_active==1?'Suspendre':'Réactiver'}"></button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+</main>
+</html>

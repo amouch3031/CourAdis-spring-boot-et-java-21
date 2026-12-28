@@ -1,0 +1,19 @@
+<form xmlns:th="http://www.thymeleaf.org" th:fragment="edition(obj)" method="post" th:action="${offre?'/admin/offres':'/admin/matieres'}" class="pile edition" th:attr="data-confirmer=${obj!=null?'Enregistrer les changements au catalogue ?':null},data-precision=${obj?.name}">
+  <input type="hidden" name="id" th:value="${obj==null?0:obj.id}">
+  <label>Nom<input name="nom" required maxlength="80" th:value="${obj?.name}"></label>
+  <th:block th:if="${offre}">
+    <div class="duo">
+      <label>Nombre de cours<input name="quantite" type="number" min="1" max="1000" required th:value="${obj?.quantity}"></label>
+      <label>Prix en MAD<input name="prix" type="number" min="0.01" step="0.01" required th:value="${obj?.price}"></label>
+    </div>
+    <label>Profil conseillé<select name="cible">
+      <option value="">Tous les profils</option>
+      <option value="new" th:selected="${obj?.target=='new'}">Découverte</option>
+      <option value="progress" th:selected="${obj?.target=='progress'}">Progression</option>
+      <option value="support" th:selected="${obj?.target=='support'}">Renforcement</option>
+      <option value="regular" th:selected="${obj?.target=='regular'}">Approfondissement</option>
+    </select></label>
+  </th:block>
+  <label><input type="checkbox" name="actif" th:checked="${obj==null or obj.active==1}"> Visible au catalogue</label>
+  <button class="accent"><svg class="icone" aria-hidden="true"><use href="/icons.svg#check"/></svg> Enregistrer</button>
+</form>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{cadre :: entete('Vérification')}"></head>
+<body>
+  <main class="erreur carte">
+    <a th:replace="~{cadre :: marque}"></a>
+    <span class="pastille ambre"><svg class="icone" aria-hidden="true"><use href="/icons.svg#circlealert"/></svg></span>
+    <h1>Action <em>impossible</em></h1>
+    <p role="alert" th:text="${message != null and status == null ? message : 'Vérifie tes droits et les informations saisies.'}"></p>
+    <div class="ligne"><a href="/" class="bouton" data-retour><svg class="icone" aria-hidden="true"><use href="/icons.svg#chevronleft"/></svg> Revenir</a><a href="/">Accueil</a></div>
+  </main>
+</body>
+</html>

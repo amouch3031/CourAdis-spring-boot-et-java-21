@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{acces :: page('Connexion', ~{::main})}">
+<main class="acces" th:with="invitation=${@environment.getProperty('coursadis.invite')},
+      demo=${!#strings.isEmpty(invitation) and @environment.getProperty('server.address') == '127.0.0.1'
+          and @environment.getProperty('spring.datasource.url').startsWith('jdbc:mariadb://127.0.0.1:3306/couradis_demo?')
+          and #strings.isEmpty(@environment.getProperty('coursadis.source'))},
+      rapide=${demo and param.manuel == null and param.cree == null and param.modifie == null}">
+  <p th:if="${param.suspendu != null}" class="probleme" role="alert">Votre compte a été suspendu. Veuillez contacter l'administration.</p>
+  <th:block th:if="${rapide}">
+    <div>
+      <span class="mention-demo">Démonstration</span>
+      <h1>Choisis ton <em>rôle</em></h1>
+      <p>Entre directement dans un espace de CoursAdis.</p>
+    </div>
+    <p th:if="${param.erreur}" class="probleme" role="alert">Ce compte de démonstration est indisponible. Choisis un autre rôle ou relance la démonstration.</p>
+    <form id="roles-demo" th:action="@{/connexion}" method="post" aria-label="Choisir un rôle">
+      <input type="hidden" name="password" th:value="${invitation}">
+      <button name="email" value="eleve@coursadis.test">
+        <span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#graduationcap"/></svg></span>
+        <span>Élève<small>Réserver et suivre mes cours</small></span>
+        <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg>
+      </button>
+      <button name="email" value="prof@coursadis.test">
+        <span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#book"/></svg></span>
+        <span>Professeur<small>Gérer mes créneaux et mes élèves</small></span>
+        <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg>
+      </button>
+      <button name="email" value="admin@coursadis.test">
+        <span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#settings"/></svg></span>
+        <span>Administrateur<small>Gérer les comptes et les offres</small></span>
+        <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg>
+      </button>
+    </form>
+    <p class="alternative">Les exemples sont enregistrés dans la base de démonstration.<br><a href="/connexion?manuel">Utiliser un autre compte de démonstration</a></p>
+  </th:block>
+  <th:block th:unless="${rapide}">
+  <div><h1>Bon <em>retour !</em></h1><p>Utilise ton adresse Gmail ou ton autre adresse e-mail.</p></div>
+  <p th:if="${param.association}" class="notice" role="status">Ce compte existe déjà. Connecte-toi avec ton mot de passe CoursAdis puis associe Google dans Mon profil.</p>
+  <p th:if="${param.googleErreur}" class="probleme" role="alert">Connexion Google indisponible. Réessaie ou utilise ton mot de passe CoursAdis.</p>
+  <p th:if="${param.erreur}" class="probleme" role="alert"><svg class="icone" aria-hidden="true"><use href="/icons.svg#circlealert"/></svg> Vérifie ton adresse et ton mot de passe CoursAdis. Si tu viens d’arriver, crée ton compte.</p>
+  <p th:if="${param.cree}" class="notice" role="status"><svg class="icone" aria-hidden="true"><use href="/icons.svg#circlecheck"/></svg> Compte créé. Tu peux te connecter.</p>
+  <p th:if="${param.modifie}" class="notice" role="status"><svg class="icone" aria-hidden="true"><use href="/icons.svg#circlecheck"/></svg> Mot de passe modifié. Reconnecte-toi.</p>
+  <div th:replace="~{google :: bouton('connexion')}"></div>
+  <form class="pile" th:action="@{/connexion}" method="post">
+    <label>Adresse e-mail<span class="saisie"><svg class="icone" aria-hidden="true"><use href="/icons.svg#mail"/></svg><input name="email" type="email" autocomplete="username" placeholder="adresse@gmail.com" required></span></label>
+    <div th:replace="~{champs :: secret('password', 'password', 'Mot de passe CoursAdis', 'connexion')}"></div>
+    <button>Se connecter <svg class="icone" aria-hidden="true"><use href="/icons.svg#arrowright"/></svg></button>
+  </form>
+  <p class="alternative">Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>
+  <a th:if="${demo}" href="/connexion">Revenir au choix du rôle</a>
+  </th:block>
+</main>
+</html>

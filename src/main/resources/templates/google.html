@@ -1,0 +1,10 @@
+<form xmlns:th="http://www.thymeleaf.org" th:fragment="bouton(page)" th:if="${googleClient != null}"
+      th:action="${page == 'profil'} ? @{/profil/google} : @{/connexion/google}" method="post"
+      class="google" th:attr="data-client=${googleClient},data-nonce=${googleNonce}">
+  <input type="hidden" name="credential">
+  <input type="hidden" name="role" value="student">
+  <div data-google></div>
+  <small role="status">Chargement du bouton Google…</small>
+  <small th:if="${page == 'connexion'}">Nouveau sur CoursAdis ? Google ouvre un espace élève. Pour enseigner, choisis Professeur sur la page d’inscription.</small>
+  <small th:if="${page == 'inscription'}">Google utilisera le rôle choisi en haut du formulaire.</small>
+</form>

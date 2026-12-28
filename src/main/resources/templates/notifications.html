@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{cadre :: page('Notifications', ~{::main})}">
+<main>
+<div class="titre">
+  <div><h1>Notifications</h1><p th:text="${alertes==0?'Tu as lu toutes tes notifications.':alertes==1?'Une notification non lue.':alertes + ' notifications non lues.'}"></p></div>
+  <form th:if="${alertes>0}" method="post" th:action="@{/notifications}">
+    <button><svg class="icone" aria-hidden="true"><use href="/icons.svg#check"/></svg> Tout marquer comme lu</button>
+  </form>
+</div>
+<a class="bouton" th:if="${moi.prof() and demandesEnAttente}" href="/cours?filtre=pending">Répondre aux demandes en attente</a>
+<section class="notifications">
+  <div class="carte vide" th:if="${messages.isEmpty()}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#bell"/></svg> <h2>Rien à signaler</h2><p>Tes prochaines notifications apparaîtront ici.</p></div>
+  <div data-liste>
+    <article th:each="n : ${messages}" th:classappend="${n.read==0}?'nonlu'">
+      <div class="heure-notif"><b th:text="${@dates.format(n.created_at,'d MMM yyyy')}"></b><small th:text="${@dates.heure(n.created_at)}"></small></div>
+      <span class="pastille"><svg class="icone" aria-hidden="true"><use href="/icons.svg#bell"/></svg></span>
+      <div class="message"><span th:text="${n.text}"></span><span th:if="${n.read==0}" class="etat pending">Non lu</span></div>
+    </article>
+  </div>
+</section>
+</main>
+</html>

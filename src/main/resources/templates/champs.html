@@ -1,0 +1,14 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="secret(identifiant,nom,titre,usage)"
+     th:with="connexion=${usage=='connexion'}, nouveau=${usage=='creation'}">
+  <label th:for="${identifiant}" th:text="${titre}"></label>
+  <div class="saisie secret">
+    <svg th:if="${connexion}" class="icone" aria-hidden="true"><use href="/icons.svg#lockkeyhole"/></svg>
+    <input th:id="${identifiant}" th:name="${nom}" type="password" required
+           th:autocomplete="${nouveau?'new-password':'current-password'}"
+           th:placeholder="${connexion?'Ton mot de passe':(nom=='password'?'10 caractères minimum':null)}"
+           th:attr="minlength=${nouveau?10:null},aria-describedby=${nom=='confirmation'?'accord':null}">
+    <button type="button" class="discret" data-voir aria-pressed="false" th:attr="aria-controls=${identifiant}"
+            th:aria-label="${nom=='confirmation'?'Afficher la confirmation':'Afficher le mot de passe'}"><svg class="icone" aria-hidden="true"><use href="/icons.svg#eye"/></svg></button>
+  </div>
+  <small th:if="${nom=='confirmation'}" id="accord" aria-live="polite"></small>
+</div>
